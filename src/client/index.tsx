@@ -33,7 +33,7 @@ export function apply(ctx: any) {
   // 同一座位链，order 18 排 bailian-usage 右侧。
   // 仅当前会话选用 qianwen-token-plan provider 时显示（座位 inject 面按
   // entry×会话绑定模型目录，见 modelSelectionHooks）；pill 显示配额百分比
-  // 摘要，面板展示个人信用窗口 / Harness 专属额度 / 团队席位明细与重置时间。
+  // 摘要，面板展示个人信用窗口 / 团队席位明细与重置时间（MCP 次数额度不展示）。
   const UsagePill = createUsagePill(ctx)
   ctx.effect(
     () =>

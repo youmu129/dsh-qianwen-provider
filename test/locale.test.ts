@@ -6,7 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { panelDict } from '../src/client/locale.ts'
 
-const KINDS = ['window-5h', 'weekly', 'monthly', 'other'] as const
+// pill 只展示 Token 配额窗口段（other 行不进 pill，见 bar.tsx pillSegments）
+const KINDS = ['window-5h', 'weekly', 'monthly'] as const
 
 test('panel dict ships a non-empty short label for every quota kind in both languages', () => {
   for (const lang of ['zh', 'en'] as const) {
@@ -16,6 +17,8 @@ test('panel dict ships a non-empty short label for every quota kind in both lang
       assert.ok(key in dict, `${lang} 词典缺少 ${key}（pill 会渲染原始键名）`)
       assert.ok(dict[key].length > 0, `${lang} 词典 ${key} 为空串`)
     }
+    // 「其他」段已从胶囊移除：short.other 不应再存在（防回退）
+    assert.ok(!('short.other' in dict), `${lang} 词典不应再有 short.other（胶囊不显示「其他」）`)
   }
 })
 

@@ -8,7 +8,6 @@
 //   { individual: { edition, status, name, specCode, tiers: [{ tier,
 //       windowType: 'weekly'|'monthly', usedPct, remainingPct, resetAt }],
 //     weeklyCredits/monthlyCredits: { usedPct, remainingPct, resetTime },
-//     harnessAllowances: [{ toolName, totalQuota, remainingQuota, quotaUnit }],
 //     ... },
 //     team: { status, seatSummaries: [{ seatType, seatCount, totalCredits,
 //       remainingCredits, remainingPct, resetAt }], ... },
@@ -16,6 +15,8 @@
 // usedPct / remainingPct 为 0–100 百分数；totalQuota / remainingQuota /
 // totalCredits 等额度字段为十进制字符串或数字。解析按"有哪些读哪些"宽容
 // 处理：单字段缺失只丢该字段，全空 = 成功但无配额数据（ok + 空 quotas）。
+// 只保留 Token 配额（信用窗口 + 团队席位 credits）；individual.harnessAllowances
+// 是各 MCP 工具的次数额度（非 Token），按产品决策不展示、直接丢弃。
 //
 // 失败态 CLI 以非零码退出，stderr 输出 {"error":{"code","message","exit_code"}}：
 //   AUTH_REQUIRED（未登录）→ unconfigured；TOKEN_EXPIRED（过期）→ auth 错误
@@ -87,8 +88,8 @@ function windowEntry(kind: QuotaEntry['kind'], src: Record<string, unknown>): Qu
 /**
  * 解析 qianwen CLI status 的成功态 JSON。
  * 个人信用窗口优先取 tiers（CLI 增强态），缺失时回落 weeklyCredits /
- * monthlyCredits / fiveHourCredits；Harness 专属额度与团队席位汇总归入
- * other 行（UI 直接显示 label）。
+ * monthlyCredits / fiveHourCredits；团队席位汇总归入 other 行（UI 直接显示
+ * label）。harnessAllowances（MCP 工具次数额度）非 Token 配额，不产出。
  */
 export function parseQianwenUsage(json: unknown): QianwenUsage {
   if (!isRecord(json)) throw new AdapterError('parse', 'qianwen CLI 输出不是 JSON 对象')
@@ -121,25 +122,7 @@ export function parseQianwenUsage(json: unknown): QianwenUsage {
     }
   }
 
-  // --- Harness 专属额度（toolName + 总量/剩余，十进制字符串兼容） ---
-  const allowances = Array.isArray(individual?.harnessAllowances) ? individual!.harnessAllowances : []
-  for (const a of allowances) {
-    if (!isRecord(a)) continue
-    const limit = toNumber(a.totalQuota)
-    const remaining = toNumber(a.remainingQuota)
-    if (limit === undefined && remaining === undefined) continue
-    const used =
-      limit !== undefined && remaining !== undefined ? Math.max(limit - remaining, 0) : undefined
-    quotas.push({
-      kind: 'other',
-      label: typeof a.toolName === 'string' && a.toolName.trim() !== '' ? a.toolName : 'Harness 额度',
-      limit,
-      used,
-      remaining,
-    })
-  }
-
-  // --- 团队席位汇总（remainingPct → percentUsed） ---
+  // --- 团队席位汇总（remainingPct → percentUsed；同为 Token credits，保留） ---
   const seats = Array.isArray(team?.seatSummaries) ? team!.seatSummaries : []
   for (const s of seats) {
     if (!isRecord(s)) continue

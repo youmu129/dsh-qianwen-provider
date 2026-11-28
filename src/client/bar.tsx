@@ -1,7 +1,7 @@
 // 千问用量 pill（conversation.composer.dock，与官方「会话统计 / Token 用量」、
 // plan-usage 套餐 pill、各家 provider 用量 pill 同一座位链）：pill 触发按钮
-// （官方时钟图标 + 配额百分比）+ 点击开 portal 面板（个人信用窗口 / Harness
-// 专属额度 / 团队席位配额明细，含重置时间）。仅当前会话选用
+// （官方时钟图标 + 配额百分比）+ 点击开 portal 面板（个人信用窗口 /
+// 团队席位配额明细，含重置时间；MCP 次数额度非 Token 配额，host 侧已丢弃）。仅当前会话选用
 // qianwen-token-plan provider 时渲染（座位 inject 面绑定的 useModelDirectory
 // 读取会话模型目录，选择源缺失或选了别家 → 渲染 null）。交互范式迁自
 // dsh-aliyun-bailian-provider 的 bar.tsx（进而复刻官方 StatsPills /
@@ -171,11 +171,12 @@ function quotaText(q: QuotaView, t: Translate): string {
   return parts.length > 0 ? parts.join(' · ') : '—'
 }
 
-/** pill 短文案：按 kind 优先级取前两段配额百分比（无百分比的行跳过） */
+/** pill 短文案：仅 Token 配额窗口（5h/周/月），按 kind 优先级取前两段百分比；
+ *  无百分比的行与 other 行（团队席位等）不进 pill——胶囊不出现「其他」段 */
 function pillSegments(quotas: QuotaDto[]): Array<{ key: string; text: string; over?: boolean }> {
   return quotas
     .map((q, i) => toView(q, i, (key) => key)) // 标签不进 pill，Translate 仅占位
-    .filter((v) => v.pct !== null)
+    .filter((v) => v.pct !== null && v.kind !== 'other')
     .sort((a, b) => kindRank(a.kind) - kindRank(b.kind))
     .slice(0, MAX_SEGMENTS)
     .map((v) => ({ key: v.kind, text: `${v.pct}%`, over: v.over }))

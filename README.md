@@ -5,7 +5,7 @@ DSH（DeepSeek Harness）插件：为 Web GUI 接入千问 Token Plan（Qianwen 
 ## 功能
 
 - **provider 播种（种子权威）**：每次启动把生效配置中的 `qianwen-token-plan` 路由与种子比对，缺失或不一致即覆写进 `llm-pi-ai` 用户设置层——与 Models 页「自定义模型 API」卡片同一条写入路径，按 provider 键合并、只覆写本路由；模型上架 / 规格跟进只需更新种子，重启即自动同步。注意：对该路由的手工编辑（Models 页或用户层文件）会在下次启动被种子还原，要自定义请卸载本插件或禁用其挂载行。模型选择器随即出现 `qwen4-max` / `deepseek-v4.1-flash-1017` / `deepseek-v4-pro-0813` / `glm-5.3`。
-- **用量 pill**：会话选用千问模型时，输入卡片下方显示用量 pill——摘要为配额已用百分比（≥90% 标红），点击弹出面板查看个人信用窗口（每周 / 月度）、Harness 专属额度与团队席位配额的明细、进度条与重置时间。数据来自命令行 `qianwen subscription tokenplan status --format json`（插件派生 CLI 子进程，登录态由 CLI 自行管理，插件不经手凭证）。
+- **用量 pill**：会话选用千问模型时，输入卡片下方显示用量 pill——摘要为 Token 配额已用百分比（≥90% 标红，胶囊只展示 5h / 周 / 月窗口段），点击弹出面板查看个人信用窗口（每周 / 月度）与团队席位配额的明细、进度条与重置时间。MCP 工具次数额度（harnessAllowances）非 Token 配额，不展示。数据来自命令行 `qianwen subscription tokenplan status --format json`（插件派生 CLI 子进程，登录态由 CLI 自行管理，插件不经手凭证）。
 
 ## 用法
 

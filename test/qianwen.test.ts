@@ -1,7 +1,8 @@
 // 千问用量适配器与 store 行为校验：
 // 1. parseQianwenUsage：CLI status JSON 的宽容解析（fixtures 按
 //    @qianwenai/qianwen-cli 1.12.0 产物的 nN 序列化结构构造：tiers /
-//    *Credits / harnessAllowances / team.seatSummaries）；
+//    *Credits / team.seatSummaries；harnessAllowances 为 MCP 次数额度，
+//    按产品决策不产出——fixture 保留该字段以守卫「只留 Token 配额」）；
 // 2. fetchQianwenUsage：固定子命令与参数、超时透传、错误
 //    envelope 归类（AUTH_REQUIRED → unconfigured、TOKEN_EXPIRED → auth）、
 //    CLI 缺失 / 超时 / 非法输出归类（execImpl stub 不派生真实子进程——
@@ -24,7 +25,7 @@ import { UsageStore } from '../src/store.ts'
 
 const RESET_ISO = '2026-12-01T00:00:00.000Z'
 
-/** 增强态：individual.tiers 单窗口（weekly）+ Harness 专属额度 */
+/** 增强态：individual.tiers 单窗口（weekly）+ MCP 额度（应被丢弃） */
 const OK_TIERS = {
   individual: {
     edition: 'individual',
@@ -82,14 +83,11 @@ test('parseQianwenUsage maps individual tiers (weekly) with 0.1% rounding and re
   assert.equal(r.planName, 'Personal Pro')
 })
 
-test('parseQianwenUsage maps harness allowances to other rows with decimal-string quotas', () => {
+test('parseQianwenUsage drops harnessAllowances (MCP quotas are not Token quotas)', () => {
   const r = parseQianwenUsage(OK_TIERS)
-  const harness = r.quotas.find((q) => q.kind === 'other')
-  assert.ok(harness, 'harnessAllowances 应归一为 other 行')
-  assert.equal(harness.label, 'DeepSeek Harness')
-  assert.equal(harness.limit, 1000.5)
-  assert.equal(harness.remaining, 900.25)
-  assert.equal(harness.used, 100.25)
+  // fixture 含一条 harnessAllowances（DeepSeek Harness），不得出现在结果里
+  assert.deepEqual(r.quotas.map((q) => q.kind), ['weekly'])
+  assert.ok(!r.quotas.some((q) => q.label === 'DeepSeek Harness'), 'MCP/Harness 额度不应展示')
 })
 
 test('parseQianwenUsage falls back to weeklyCredits/monthlyCredits when tiers are absent', () => {
