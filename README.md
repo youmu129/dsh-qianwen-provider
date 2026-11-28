@@ -10,7 +10,7 @@ DSH（DeepSeek Harness）插件：为 Web GUI 接入千问 Token Plan（Qianwen 
 ## 用法
 
 ```powershell
-dsh plugin --profile web add <本仓库目录或远程地址>
+dsh plugin --profile web add https://github.com/youmu129/dsh-qianwen-provider
 ```
 
 1. 配置凭证：
