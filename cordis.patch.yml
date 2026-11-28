@@ -1,0 +1,23 @@
+# Bundle layer of dsh-qianwen-provider (v0.1.0).
+#
+# 本插件不拥有 `llm-pi-ai` 行：patch 按 id 定位行、整行替换 `config`，
+# 多个 bundle 的 providers 无法在 patch 层合并。改为插入本插件自身的挂载行，
+# 宿主半面（src/index.ts）双职责：
+# 1. 播种：启动 settle 后经 settings 服务把 qianwen-token-plan 路由合并进
+#    用户层 profile patch——与 Web Models 页「自定义模型 API」同一条写入
+#    路径（按 provider 键合并，不整段覆盖）；
+# 2. 用量 API：派生官方 qianwen CLI 子进程（subscription tokenplan status
+#    --format json），不走 API 直连；登录态由 CLI 自行管理，插件不经手凭证。
+#    经 /api/qianwen-usage/* 供给 client 半面的底部用量 pill
+#    （conversation.composer.dock）。
+#
+# 凭证不落此文件：路由经 apiKeyEnv 引用 QIANWEN_API_KEY，由 harness 凭证
+# 机制按请求解析；CLI 登录态由 qianwen CLI 自行持久化。
+- insert:
+    - id: dsh-qianwen-provider
+      name: 'dsh-qianwen-provider'
+      config:
+        usage:
+          cliPath: ''
+          pollIntervalMs: 0
+          requestTimeoutMs: 30000
