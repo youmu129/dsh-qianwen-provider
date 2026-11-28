@@ -30,6 +30,6 @@ pnpm test
 
 ## 状态
 
-首版：播种 + CLI 用量 pill 已实现，32 项单测全绿；CLI 取数已经线上实测（2026-11-28，`@qianwenai/qianwen-cli` 1.12.0，Standard 套餐：月度信用窗口 + 各 MCP 工具专属额度均正确归一）。已 link 安装进 web profile（插件行 active、client pill 座位 order 18 已注册）；provider 播种为启动期行为，待重启后端落盘生效，届时选用千问模型即见 pill。
+首版：播种 + CLI 用量 pill 已实现，32 项单测全绿；CLI 取数已经线上实测（2026-11-28，`@qianwenai/qianwen-cli` 1.12.0，Standard 套餐月度信用窗口正确归一）。已 link 安装进 web profile 并经重挂载生效：播种已落盘用户层（Models 页可见 Qianwen Token Plan 四模型），选用千问模型即见 pill；浏览器页面刷新后加载最新 client 产物。
 
 > API Key 只存放于 DSH 凭证机制或 `apiKeyEnv` 引用的环境变量；CLI 登录态由 `qianwen` CLI 自行持久化，插件不经手存储凭证。凭证不入库、不写入日志与文档。
